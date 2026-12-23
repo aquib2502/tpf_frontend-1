@@ -27,6 +27,36 @@ function SuccessContent() {
     }
   }, [searchParams]);
 
+  // Meta Pixel: report the donation once per transaction (not again on reload)
+  useEffect(() => {
+    const txnid = searchParams?.get('txnid');
+    if (!txnid) return;
+    const storageKey = `meta_donate_${txnid}`;
+    if (localStorage.getItem(storageKey)) return;
+
+    const amount = Number(searchParams.get('amount'));
+    let attempts = 0;
+    let retry;
+
+    const trackDonate = () => {
+      // The pixel script loads after hydration, so fbq may not exist yet
+      if (!window.fbq) {
+        if (++attempts < 20) retry = setTimeout(trackDonate, 250);
+        return;
+      }
+      window.fbq(
+        'track',
+        'Donate',
+        amount > 0 ? { value: amount, currency: 'INR' } : {},
+        { eventID: txnid }
+      );
+      localStorage.setItem(storageKey, '1');
+    };
+
+    trackDonate();
+    return () => clearTimeout(retry);
+  }, [searchParams]);
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCountdown((prev) => {

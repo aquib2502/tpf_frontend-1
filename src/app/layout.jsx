@@ -30,6 +30,8 @@ const _sourceSerif_4 = V0_Font_Source_Serif_4({
   weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
 })
 
+const META_PIXEL_ID = '1512587714407015'
+
 export const metadata = {
   title: 'TPF Aid | A Fundraising Website | Supporting Those In Need',
   description: 'Support those in need through transparent and trusted fundraising.',
@@ -63,7 +65,30 @@ export default async function RootLayout({ children }) {
           <VoiceAssistant />
         </Providers>
 
-
+        {/* Meta Pixel */}
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window,document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '${META_PIXEL_ID}');
+            fbq('track', 'PageView');
+          `}
+        </Script>
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: 'none' }}
+            alt=""
+            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+          />
+        </noscript>
       </body>
     </html>
   )
